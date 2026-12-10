@@ -1,0 +1,1566 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aya | Medical Study Tracker</title>
+
+<style>
+:root{
+  --bg:#10150f;
+  --panel:#1b2419;
+  --card:#202b1d;
+  --card2:#263323;
+  --text:#edf2e7;
+  --muted:#a0ad96;
+  --green:#a3b86b;
+  --green2:#718c43;
+  --border:#34432d;
+  --input:#192118;
+  --danger:#c95d5d;
+  --shadow:0 8px 28px #0004;
+}
+
+body.light{
+  --bg:#eef1e7;
+  --panel:#ffffff;
+  --card:#f8faf3;
+  --card2:#e8eddd;
+  --text:#263322;
+  --muted:#718064;
+  --green:#718c43;
+  --green2:#8da45b;
+  --border:#d8dfca;
+  --input:#f0f3e9;
+  --danger:#b84747;
+  --shadow:0 8px 25px #56633a12;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  padding:25px;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  transition:.3s;
+}
+
+header{
+  max-width:1450px;
+  margin:0 auto 25px;
+}
+
+.topbar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+}
+
+.topbar-actions{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+.brand{
+  font-size:14px;
+  letter-spacing:3px;
+  color:var(--green);
+  font-weight:bold;
+}
+
+h1{
+  font-size:clamp(25px,4vw,38px);
+  margin:13px 0 7px;
+}
+
+.subtitle{color:var(--muted);font-size:14px}
+
+button{
+  cursor:pointer;
+  border:none;
+  font-family:inherit;
+  transition:.25s;
+}
+
+.theme-btn,.reset-btn,.filter-btn,.action-btn{
+  background:var(--card2);
+  color:var(--text);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:10px 14px;
+  font-size:13px;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+}
+
+button:hover{transform:translateY(-2px);filter:brightness(1.12)}
+
+.dashboard{
+  max-width:1450px;
+  margin:auto;
+}
+
+.overview{
+  background:linear-gradient(130deg,#34472a,#536b37,#718849);
+  border-radius:23px;
+  padding:25px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:25px;
+  flex-wrap:wrap;
+  box-shadow:var(--shadow);
+  margin-bottom:22px;
+  color:white;
+}
+
+.overview h2{margin:0 0 8px;font-size:22px}
+.overview p{color:#e0e9d1;margin:0;font-size:14px}
+
+.overview-stats{
+  display:flex;
+  gap:25px;
+  flex-wrap:wrap;
+}
+
+.stat{text-align:center;min-width:65px}
+.stat strong{font-size:25px;display:block}
+.stat span{font-size:11px;color:#d5e2c5}
+
+.ring{
+  width:115px;
+  height:115px;
+  border-radius:50%;
+  background:conic-gradient(#d0e59a 0%,#ffffff30 0);
+  display:grid;
+  place-items:center;
+  position:relative;
+  flex-shrink:0;
+  transition:background .5s;
+}
+
+.ring:before{
+  content:"";
+  position:absolute;
+  width:91px;
+  height:91px;
+  background:#34472a;
+  border-radius:50%;
+}
+
+.ring span{
+  position:relative;
+  font-size:24px;
+  font-weight:bold;
+}
+
+/* TODAY'S PLAN SECTION */
+.today-panel{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:19px;
+  padding:20px;
+  margin-bottom:23px;
+  box-shadow:var(--shadow);
+}
+
+.today-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:12px;
+}
+
+.today-title{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.today-title h3{
+  margin:0;
+  font-size:18px;
+  color:var(--green);
+}
+
+.today-badge{
+  background:var(--card2);
+  color:var(--text);
+  padding:4px 10px;
+  border-radius:20px;
+  font-size:12px;
+  border:1px solid var(--border);
+}
+
+.today-clear{
+  background:transparent;
+  color:var(--muted);
+  font-size:12px;
+  padding:6px 10px;
+  border-radius:8px;
+  border:1px solid var(--border);
+}
+
+.today-clear:hover{
+  color:var(--danger);
+  border-color:var(--danger);
+}
+
+.today-list{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:10px;
+  margin-top:14px;
+}
+
+.today-empty{
+  color:var(--muted);
+  font-size:13px;
+  padding:10px 4px;
+}
+
+.today-item{
+  background:var(--card);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:10px 12px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+
+.today-item-left{
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  cursor:pointer;
+  flex:1;
+}
+
+.today-meta{
+  display:block;
+  font-size:11px;
+  color:var(--green);
+  margin-top:2px;
+}
+
+/* CONTROLS */
+.controls{
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:23px;
+}
+
+.search{
+  flex:1;
+  min-width:200px;
+  background:var(--input);
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:12px 16px;
+  color:var(--text);
+  outline:none;
+  font-size:14px;
+}
+
+.search:focus{border-color:var(--green)}
+
+.filter-btn.active{
+  background:var(--green2);
+  color:white;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:20px;
+}
+
+.subject{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:19px;
+  padding:20px;
+  box-shadow:var(--shadow);
+  transition:.25s;
+  animation:appear .4s ease both;
+  min-width:0;
+}
+
+@keyframes appear{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+.subject:hover{border-color:var(--green2)}
+
+.subject-head{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  cursor:pointer;
+}
+
+.subject-name{
+  font-size:18px;
+  font-weight:bold;
+  margin:0;
+}
+
+.subject-count{
+  color:var(--muted);
+  font-size:12px;
+  margin-top:6px;
+}
+
+.subject-progress{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.subject-percent{
+  color:var(--green);
+  font-weight:bold;
+  font-size:14px;
+}
+
+.mini-ring{
+  width:39px;
+  height:39px;
+  border-radius:50%;
+  background:conic-gradient(var(--green) 0%,var(--card2) 0);
+  display:grid;
+  place-items:center;
+}
+
+.mini-ring:after{
+  content:"";
+  width:29px;
+  height:29px;
+  border-radius:50%;
+  background:var(--panel);
+}
+
+.arrow{
+  color:var(--muted);
+  transition:.3s;
+  font-size:17px;
+}
+
+.subject.closed .arrow{transform:rotate(-90deg)}
+
+.progress-track{
+  height:6px;
+  background:var(--card2);
+  border-radius:10px;
+  margin:15px 0;
+  overflow:hidden;
+}
+
+.progress-fill{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,var(--green2),#c1d98b);
+  border-radius:10px;
+  transition:width .5s;
+}
+
+.lessons{display:block}
+.subject.closed .lessons{display:none}
+
+.group-title{
+  color:var(--green);
+  font-size:13px;
+  font-weight:bold;
+  margin:18px 0 8px;
+  padding-bottom:6px;
+  border-bottom:1px solid var(--border);
+  letter-spacing:.4px;
+}
+
+.lesson-row{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:6px 8px;
+  border-radius:9px;
+  transition:.2s;
+}
+
+.lesson-row:hover{background:var(--card2)}
+
+.lesson{
+  display:flex;
+  align-items:flex-start;
+  gap:11px;
+  cursor:pointer;
+  font-size:14px;
+  line-height:1.45;
+  color:var(--text);
+  flex:1;
+}
+
+.lesson input, .today-item-left input{
+  appearance:none;
+  width:18px;
+  height:18px;
+  border:1.5px solid var(--muted);
+  border-radius:5px;
+  flex-shrink:0;
+  cursor:pointer;
+  margin:0;
+  margin-top:1px;
+  transition:.2s;
+}
+
+.lesson input:checked, .today-item-left input:checked{
+  background:var(--green2);
+  border-color:var(--green);
+}
+
+.lesson input:checked:after, .today-item-left input:checked:after{
+  content:"✓";
+  color:white;
+  display:block;
+  text-align:center;
+  font-weight:bold;
+  font-size:13px;
+}
+
+.lesson.done .lesson-name, .today-item-left.done .lesson-name{
+  text-decoration:line-through;
+  color:var(--muted);
+  opacity:.65;
+}
+
+.lesson-actions{
+  display:flex;
+  align-items:center;
+  gap:4px;
+  opacity:.65;
+  transition:.2s;
+}
+
+.lesson-row:hover .lesson-actions{opacity:1}
+
+.icon-btn{
+  background:transparent;
+  color:var(--muted);
+  padding:4px 6px;
+  border-radius:6px;
+  font-size:13px;
+}
+
+.icon-btn:hover{
+  background:var(--panel);
+  color:var(--text);
+  transform:none;
+}
+
+.icon-btn.pinned{
+  color:var(--green);
+  opacity:1;
+}
+
+.icon-btn.del:hover{
+  color:var(--danger);
+}
+
+/* ADD LECTURE FORM INSIDE CARD */
+.add-lecture-box{
+  margin-top:15px;
+  padding-top:12px;
+  border-top:1px dashed var(--border);
+}
+
+.add-toggle-btn{
+  background:var(--card2);
+  color:var(--green);
+  border:1px dashed var(--border);
+  border-radius:10px;
+  padding:8px 12px;
+  font-size:12px;
+  width:100%;
+  text-align:center;
+}
+
+.add-form{
+  display:none;
+  flex-direction:column;
+  gap:8px;
+  margin-top:10px;
+  background:var(--card);
+  padding:12px;
+  border-radius:12px;
+  border:1px solid var(--border);
+}
+
+.add-form.open{display:flex}
+
+.add-form input, .add-form select{
+  background:var(--input);
+  border:1px solid var(--border);
+  border-radius:8px;
+  padding:9px 11px;
+  color:var(--text);
+  font-size:13px;
+  outline:none;
+}
+
+.add-form-btns{
+  display:flex;
+  gap:8px;
+  justify-content:flex-end;
+}
+
+.save-lec-btn{
+  background:var(--green2);
+  color:white;
+  padding:7px 14px;
+  border-radius:8px;
+  font-size:12px;
+}
+
+.cancel-lec-btn{
+  background:var(--card2);
+  color:var(--muted);
+  padding:7px 12px;
+  border-radius:8px;
+  font-size:12px;
+}
+
+.empty{
+  text-align:center;
+  color:var(--muted);
+  padding:35px;
+  display:none;
+}
+
+footer{
+  text-align:center;
+  color:var(--muted);
+  font-size:12px;
+  padding:35px 0 10px;
+}
+
+.toast{
+  position:fixed;
+  bottom:25px;
+  left:50%;
+  transform:translate(-50%,100px);
+  background:var(--green2);
+  color:white;
+  padding:13px 22px;
+  border-radius:12px;
+  opacity:0;
+  transition:.35s;
+  z-index:20;
+  font-size:14px;
+  box-shadow:var(--shadow);
+}
+
+.toast.show{
+  opacity:1;
+  transform:translate(-50%,0);
+}
+
+/* CUSTOM CONFIRM MODAL */
+.modal-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.65);
+  display:none;
+  align-items:center;
+  justify-content:center;
+  z-index:50;
+  padding:20px;
+  backdrop-filter:blur(3px);
+}
+
+.modal-overlay.open{
+  display:flex;
+}
+
+.modal-box{
+  background:var(--panel);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:22px;
+  max-width:380px;
+  width:100%;
+  box-shadow:var(--shadow);
+  animation:appear .25s ease;
+}
+
+.modal-title{
+  margin:0 0 10px;
+  font-size:17px;
+  color:var(--text);
+}
+
+.modal-msg{
+  margin:0 0 20px;
+  font-size:14px;
+  color:var(--muted);
+  line-height:1.5;
+}
+
+.modal-btns{
+  display:flex;
+  justify-content:flex-end;
+  gap:10px;
+}
+
+.modal-cancel{
+  background:var(--card2);
+  color:var(--text);
+  border:1px solid var(--border);
+  padding:8px 16px;
+  border-radius:10px;
+  font-size:13px;
+}
+
+.modal-confirm{
+  background:var(--danger);
+  color:white;
+  padding:8px 16px;
+  border-radius:10px;
+  font-size:13px;
+}
+
+@media(max-width:850px){
+  .grid{grid-template-columns:1fr}
+  body{padding:15px}
+  .overview{padding:20px}
+}
+
+@media(max-width:450px){
+  .subject{padding:15px}
+  .subject-name{font-size:16px}
+  .overview-stats{gap:15px}
+  .lesson-actions{opacity:1}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="topbar">
+    <div class="brand">AYA'S MEDICAL SPACE 🍀</div>
+    <div class="topbar-actions">
+      <button class="action-btn" id="exportBtn" title="Download backup file">💾 Export</button>
+      <button class="action-btn" id="importBtn" title="Restore from backup file">📂 Import</button>
+      <input type="file" id="importFile" accept=".json" style="display:none">
+      <button class="theme-btn" id="themeBtn">☀️ Light Mode</button>
+    </div>
+  </div>
+
+  <h1>Medical Study Tracker</h1>
+  <div class="subtitle">First Semester • Phase 5 • Study Progress</div>
+</header>
+
+<main class="dashboard">
+
+  <!-- OVERALL PROGRESS -->
+  <section class="overview">
+    <div>
+      <h2>Your Progress 🌿</h2>
+      <p>Every lecture completed is one step closer to your goal.</p>
+      <div class="overview-stats" style="margin-top:25px">
+        <div class="stat">
+          <strong id="totalDone">0</strong>
+          <span>Completed</span>
+        </div>
+        <div class="stat">
+          <strong id="totalLeft">0</strong>
+          <span>Remaining</span>
+        </div>
+        <div class="stat">
+          <strong id="totalLessons">0</strong>
+          <span>Total Lectures</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="ring" id="mainRing">
+      <span id="mainPercent">0%</span>
+    </div>
+  </section>
+
+  <!-- TODAY'S STUDY PLAN -->
+  <section class="today-panel">
+    <div class="today-head">
+      <div class="today-title">
+        <h3>📅 Today's Study Plan</h3>
+        <span class="today-badge" id="todayStats">0 / 0 done</span>
+      </div>
+      <button class="today-clear" id="clearTodayBtn">Clear Today's List</button>
+    </div>
+    <div class="progress-track" style="margin:10px 0">
+      <div class="progress-fill" id="todayFill" style="width:0%"></div>
+    </div>
+    <div class="today-list" id="todayList"></div>
+  </section>
+
+  <!-- CONTROLS -->
+  <div class="controls">
+    <input class="search" id="search" placeholder="🔍 Search for a lecture or subject...">
+    <button class="filter-btn active" data-filter="all">All</button>
+    <button class="filter-btn" data-filter="remaining">Remaining</button>
+    <button class="filter-btn" data-filter="done">Completed</button>
+    <button class="reset-btn" id="resetBtn">↻ Reset</button>
+  </div>
+
+  <!-- SUBJECTS GRID -->
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty">No lectures found 🌱</div>
+
+</main>
+
+<footer>
+  Made with 💚 for Aya | Understanding > Memorization
+</footer>
+
+<div class="toast" id="toast">Progress saved successfully ✓</div>
+
+<!-- CUSTOM CONFIRMATION MODAL -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal-box">
+    <h4 class="modal-title" id="modalTitle">Confirm Action</h4>
+    <p class="modal-msg" id="modalMsg">Are you sure?</p>
+    <div class="modal-btns">
+      <button class="modal-cancel" id="modalCancelBtn">Cancel</button>
+      <button class="modal-confirm" id="modalConfirmBtn">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ======================================
+// DEFAULT LECTURE DATABASE
+// ======================================
+const defaultSubjects = [
+  {
+    name:"Internal Medicine",
+    icon:"🩺",
+    groups:[
+      {title:"NEUROLOGY",lessons:[
+        {id:"im-n-1",title:"Nervous System Anatomy"},
+        {id:"im-n-2",title:"Investigation of Nervous Sys."},
+        {id:"im-n-3",title:"Headache"},
+        {id:"im-n-4",title:"Migraine"},
+        {id:"im-n-5",title:"Motor Pathways"},
+        {id:"im-n-6",title:"Sensory Pathways"},
+        {id:"im-n-7",title:"Cerebral Dysfunction"},
+        {id:"im-n-8",title:"Ischemic Stroke"},
+        {id:"im-n-9",title:"Hemorrhagic CVD"},
+        {id:"im-n-10",title:"Epilepsy"},
+        {id:"im-n-11",title:"Status Epileptics"}
+      ]},
+      {title:"NEPHROLOGY",lessons:[
+        {id:"im-ne-1",title:"Introduction to Nephrology"},
+        {id:"im-ne-2",title:"Glomerular Diseases"},
+        {id:"im-ne-3",title:"Non-Glomerular Diseases"},
+        {id:"im-ne-4",title:"CKD"},
+        {id:"im-ne-5",title:"Renal Involvement In Systematic Diseases"},
+        {id:"im-ne-6",title:"Drugs Induces Renal Diseases"}
+      ]},
+      {title:"HEMATOLOGY",lessons:[
+        {id:"im-h-1",title:"ITP"},
+        {id:"im-h-2",title:"TTP"},
+        {id:"im-h-3",title:"VWD"},
+        {id:"im-h-4",title:"Hemophilia"},
+        {id:"im-h-5",title:"Acute Leukaemia"},
+        {id:"im-h-6",title:"Neutropenic Fever"},
+        {id:"im-h-7",title:"Chronic leukaemia"},
+        {id:"im-h-8",title:"Lymphoma"},
+        {id:"im-h-9",title:"multiple myeloma"},
+        {id:"im-h-10",title:"Myeloproliferative Neoplasm"},
+        {id:"im-h-11",title:"Iron deficiency anemia"},
+        {id:"im-h-12",title:"Anemia of chronic disease"},
+        {id:"im-h-13",title:"Aplastic Anemia"},
+        {id:"im-h-14",title:"G6PD"}
+      ]}
+    ]
+  },
+  {
+    name:"Pediatrics",
+    icon:"👶",
+    groups:[
+      {title:"PEDIATRICS",lessons:[
+        {id:"ped-1",title:"Congenital Anomalies of the GIT"},
+        {id:"ped-2",title:"GERD, Achalasia & Ulcers"},
+        {id:"ped-3",title:"Malabsorption"},
+        {id:"ped-4",title:"IBD & Constipation"},
+        {id:"ped-5",title:"Poisoning Part 1"},
+        {id:"ped-6",title:"Poisoning Part 2"},
+        {id:"ped-7",title:"Rheumatic Diseases Part 1"},
+        {id:"ped-8",title:"Rheumatic Diseases Part 2"},
+        {id:"ped-9",title:"Neonatology Introduction"},
+        {id:"ped-10",title:"Neonatal examination"},
+        {id:"ped-11",title:"Birth Trauma"},
+        {id:"ped-12",title:"Respiratory Distress Syndrome"},
+        {id:"ped-13",title:"Pneumothorax, NEC & Anemia"},
+        {id:"ped-14",title:"Neonatal Hyperbilirubinemia"},
+        {id:"ped-15",title:"Hemorrhagic Diseases, HIE, ICH & Neonatal Seizures"},
+        {id:"ped-16",title:"Infant of a Diabetic Mother, Hypocalcemia, Sepsis and Meningitis"},
+        {id:"ped-17",title:"Nephrology intro"},
+        {id:"ped-18",title:"Nephrotic Syndrome"},
+        {id:"ped-19",title:"Hematuria"},
+        {id:"ped-20",title:"AKD & CKD"},
+        {id:"ped-21",title:"UTI, VUR & NE"},
+        {id:"ped-22",title:"Endocrine system intro"},
+        {id:"ped-23",title:"thyroid and parathyroid"}
+      ]}
+    ]
+  },
+  {
+    name:"Surgery",
+    icon:"🔪",
+    groups:[
+      {title:"ANAESTHESIA",lessons:[
+        {id:"sur-a-1",title:"Preoperative Care in Anaesthesia"},
+        {id:"sur-a-2",title:"Coagulation Disorders"},
+        {id:"sur-a-3",title:"Induction of Anaesthesia"},
+        {id:"sur-a-4",title:"Management of the Airway"},
+        {id:"sur-a-5",title:"Regional Anaesthesia"},
+        {id:"sur-a-6",title:"Local Anaesthetic Techniques"},
+        {id:"sur-a-7",title:"Postoperative Pain Management"},
+        {id:"sur-a-8",title:"Pain Management in Malignant Diseases"}
+      ]},
+      {title:"PLASTIC SURGERY",lessons:[
+        {id:"sur-p-1",title:"Skin Graft"},
+        {id:"sur-p-2",title:"Soft Tissues Tumors"},
+        {id:"sur-p-3",title:"Congenital Anomaly"},
+        {id:"sur-p-4",title:"Maxillofacial Injuries"},
+        {id:"sur-p-5",title:"Burn Part 1"},
+        {id:"sur-p-6",title:"Burn Part 2"},
+        {id:"sur-p-7",title:"Pressure Ulcers"},
+        {id:"sur-p-8",title:"Wound Dressing"},
+        {id:"sur-p-9",title:"Aesthetic Surgery Principles"}
+      ]},
+      {title:"PEDIATRIC SURGERY",lessons:[
+        {id:"sur-ps-1",title:"Intro & Neonatal Obstruction"},
+        {id:"sur-ps-2",title:"Intestinal Atresia & Stenosis"},
+        {id:"sur-ps-3",title:"GI Bleeding in Children"},
+        {id:"sur-ps-4",title:"Imperforated Anus"},
+        {id:"sur-ps-5",title:"Hirschsprung's Disease"},
+        {id:"sur-ps-6",title:"Tracheoesophageal Fistula"}
+      ]},
+      {title:"NEUROSURGERY",lessons:[
+        {id:"sur-ns-1",title:"Spinal Trauma Basics"},
+        {id:"sur-ns-2",title:"Traumatic Head Injury"},
+        {id:"sur-ns-3",title:"Complicated Head Injury"}
+      ]}
+    ]
+  },
+  {
+    name:"Orthopedics",
+    icon:"🦴",
+    groups:[
+      {title:"ORTHOPEDICS",lessons:[
+        {id:"ort-1",title:"Principles of Fractures"},
+        {id:"ort-2",title:"Treatment of Fractures"},
+        {id:"ort-3",title:"Complication of Fractures"},
+        {id:"ort-4",title:"Stress Fracture"},
+        {id:"ort-5",title:"Hip Dislocation"},
+        {id:"ort-6",title:"Hip Fracture"},
+        {id:"ort-7",title:"Femoral shaft fracture"},
+        {id:"ort-8",title:"Knee Disloaction"},
+        {id:"ort-9",title:"Tibia and Fibula Shaft Fracture"},
+        {id:"ort-10",title:"Fracture of the Talus and Calcanum"},
+        {id:"ort-11",title:"Injuries of the spine"},
+        {id:"ort-12",title:"Shoulder, Arm and Elbow Injuries P1"},
+        {id:"ort-13",title:"Shoulder, Arm and Elbow Injuries P2"},
+        {id:"ort-14",title:"Forearm Fractures"},
+        {id:"ort-15",title:"Wrist Fracture"},
+        {id:"ort-16",title:"Hand Injuries"},
+        {id:"ort-17",title:"Pelvic Fractures"},
+        {id:"ort-18",title:"Bone Tumours Part 1"},
+        {id:"ort-19",title:"Bone Tumours Part 2"}
+      ]}
+    ]
+  },
+  {
+    name:"Gynecology",
+    icon:"🌸",
+    groups:[
+      {title:"GYNECOLOGY",lessons:[
+        {id:"gyn-1",title:"Intersex"},
+        {id:"gyn-2",title:"Abnormal Uterine Bleeding"},
+        {id:"gyn-3",title:"Dysmenorrhea"},
+        {id:"gyn-4",title:"Urogynecology"},
+        {id:"gyn-5",title:"Menstrual Cycle"},
+        {id:"gyn-6",title:"Misscarrige"},
+        {id:"gyn-7",title:"Recurrent Miscarriage"},
+        {id:"gyn-8",title:"Menopause"},
+        {id:"gyn-9",title:"Premalignant Condition of the Cervix"},
+        {id:"gyn-10",title:"Cervical Cancer"},
+        {id:"gyn-11",title:"primary amenorrhea"},
+        {id:"gyn-12",title:"secondary amenorrhea"},
+        {id:"gyn-13",title:"Benign Ovarian Tumors"},
+        {id:"gyn-14",title:"Malignant Ovarian Tumours"},
+        {id:"gyn-15",title:"Premenstrual Syndrome"},
+        {id:"gyn-16",title:"Hormonal replacement therapy"}
+      ]}
+    ]
+  },
+  {
+    name:"Ophthalmology",
+    icon:"👁️",
+    groups:[
+      {title:"OPHTHALMOLOGY",lessons:[
+        {id:"oph-1",title:"Anatomy of the Eye"},
+        {id:"oph-2",title:"Physiology of the Eye"},
+        {id:"oph-3",title:"Lacrimal Disorders"},
+        {id:"oph-4",title:"The Orbit"},
+        {id:"oph-5",title:"Lid Disorders"},
+        {id:"oph-6",title:"Conjunctiva P1"},
+        {id:"oph-7",title:"Conjunctiva P2"},
+        {id:"oph-8",title:"Cornea p.1"},
+        {id:"oph-9",title:"Cornea p.2"},
+        {id:"oph-10",title:"Sclera"}
+      ]}
+    ]
+  },
+  {
+    name:"Psychiatry",
+    icon:"🧠",
+    groups:[
+      {title:"PSYCHIATRY",lessons:[
+        {id:"psy-1",title:"Mental Status Examination"},
+        {id:"psy-2",title:"Psychopharmacology"},
+        {id:"psy-3",title:"Schizophrenia"},
+        {id:"psy-4",title:"Mood Disorder"},
+        {id:"psy-5",title:"Anxiety Disorder"},
+        {id:"psy-6",title:"Somatic Symptom Disorder"},
+        {id:"psy-7",title:"Neurocongitive Disorder"},
+        {id:"psy-8",title:"Suicide"},
+        {id:"psy-9",title:"Dissociative Disorders"},
+        {id:"psy-10",title:"Substance Abuse and Addiction"}
+      ]}
+    ]
+  },
+  {
+    name:"ENT",
+    icon:"👂",
+    groups:[
+      {title:"EAR, NOSE & THROAT",lessons:[
+        {id:"ent-1",title:"Anatomy of Ear & Physiology of Hearing"},
+        {id:"ent-2",title:"Anatomy of The Pharynx & Larynx"},
+        {id:"ent-3",title:"External Ear Diseases"},
+        {id:"ent-4",title:"Diseases of Pharynx"},
+        {id:"ent-5",title:"Obstructive Sleep Apnea"},
+        {id:"ent-6",title:"Broken Nose"},
+        {id:"ent-7",title:"Sinusitis"}
+      ]}
+    ]
+  },
+  {
+    name:"Dermatology",
+    icon:"🍃",
+    groups:[
+      {title:"DERMATOLOGY",lessons:[
+        {id:"der-1",title:"Anatomy & Histology of the Skin"},
+        {id:"der-2",title:"Diagnosis of Skin Diseases"},
+        {id:"der-3",title:"Bacterial Skin Infections-"},
+        {id:"der-4",title:"Viral Skin Infections"},
+        {id:"der-5",title:"Parasitic skin infections"},
+        {id:"der-6",title:"Eczema & Dermatitis"},
+        {id:"der-7",title:"Dermatophyte"},
+        {id:"der-8",title:"Yeast Infection"},
+        {id:"der-9",title:"Sexual Transmitted Infections"},
+        {id:"der-10",title:"Genital Ulcer"},
+        {id:"der-11",title:"Acne"}
+      ]}
+    ]
+  },
+  {
+    name:"Radiology",
+    icon:"🩻",
+    groups:[
+      {title:"RADIOLOGY",lessons:[
+        {id:"rad-1",title:"Radiology Intro"},
+        {id:"rad-2",title:"Reading the Brain"},
+        {id:"rad-3",title:"Tumours and Infections"},
+        {id:"rad-4",title:"Stroke, Haemorrhage & Trauma"},
+        {id:"rad-5",title:"Sinus, Orbit, Salivary & Thyroid"},
+        {id:"rad-6",title:"Introduction of GIT Imaging"},
+        {id:"rad-7",title:"Imaging of the Esophagus & Stomach"},
+        {id:"rad-8",title:"Small and Large Bowel"},
+        {id:"rad-9",title:"Hepatobiliary Imaging"}
+      ]}
+    ]
+  }
+];
+
+// ======================================
+// STORAGE & STATE
+// ======================================
+const KEYS = {
+  SUBJECTS: "aya_tracker_subjects_v2",
+  COMPLETED: "aya_tracker_completed_v2",
+  TODAY: "aya_tracker_today_v2",
+  CLOSED: "aya_tracker_closed_v2"
+};
+
+function initData(){
+  let savedSubjects = localStorage.getItem(KEYS.SUBJECTS);
+  let subjectsData = savedSubjects ? JSON.parse(savedSubjects) : JSON.parse(JSON.stringify(defaultSubjects));
+
+  let savedCompleted = localStorage.getItem(KEYS.COMPLETED);
+  let completedData = savedCompleted ? JSON.parse(savedCompleted) : {};
+
+  // Migrate v1 progress if present
+  let v1 = localStorage.getItem("aya_medical_tracker_v1");
+  if(v1 && !savedCompleted){
+    try {
+      let oldMap = JSON.parse(v1);
+      subjectsData.forEach((s,si)=>{
+        s.groups.forEach((g,gi)=>{
+          g.lessons.forEach((l,li)=>{
+            if(oldMap[`${si}-${gi}-${li}`]){
+              completedData[l.id] = true;
+            }
+          });
+        });
+      });
+      localStorage.setItem(KEYS.COMPLETED, JSON.stringify(completedData));
+    } catch(e){}
+  }
+
+  return {
+    subjects: subjectsData,
+    completed: completedData,
+    today: JSON.parse(localStorage.getItem(KEYS.TODAY) || "[]"),
+    closed: JSON.parse(localStorage.getItem(KEYS.CLOSED) || "{}")
+  };
+}
+
+let state = initData();
+let currentFilter = "all";
+let searchTerm = "";
+
+function saveAll(){
+  localStorage.setItem(KEYS.SUBJECTS, JSON.stringify(state.subjects));
+  localStorage.setItem(KEYS.COMPLETED, JSON.stringify(state.completed));
+  localStorage.setItem(KEYS.TODAY, JSON.stringify(state.today));
+  localStorage.setItem(KEYS.CLOSED, JSON.stringify(state.closed));
+}
+
+// ======================================
+// CUSTOM CONFIRMATION DIALOG
+// ======================================
+let confirmCallback = null;
+const confirmModal = document.getElementById("confirmModal");
+
+function askConfirm(title, message, onConfirm){
+  document.getElementById("modalTitle").textContent = title;
+  document.getElementById("modalMsg").textContent = message;
+  confirmCallback = onConfirm;
+  confirmModal.classList.add("open");
+}
+
+document.getElementById("modalCancelBtn").addEventListener("click", ()=>{
+  confirmModal.classList.remove("open");
+  confirmCallback = null;
+});
+
+document.getElementById("modalConfirmBtn").addEventListener("click", ()=>{
+  confirmModal.classList.remove("open");
+  if(confirmCallback) confirmCallback();
+  confirmCallback = null;
+});
+
+confirmModal.addEventListener("click", e => {
+  if(e.target === confirmModal){
+    confirmModal.classList.remove("open");
+    confirmCallback = null;
+  }
+});
+
+// ======================================
+// HELPERS
+// ======================================
+function getAllLessons(){
+  let arr = [];
+  state.subjects.forEach((s)=>{
+    s.groups.forEach((g)=>{
+      g.lessons.forEach((l)=>{
+        arr.push({
+          id: l.id,
+          title: l.title,
+          subject: s.name,
+          subjectIcon: s.icon,
+          group: g.title
+        });
+      });
+    });
+  });
+  return arr;
+}
+
+function subjectStats(si){
+  let all = [];
+  state.subjects[si].groups.forEach(g=>{
+    g.lessons.forEach(l=> all.push(l.id));
+  });
+  let done = all.filter(id => state.completed[id]).length;
+  return {
+    total: all.length,
+    done,
+    percent: all.length ? Math.round((done / all.length) * 100) : 0
+  };
+}
+
+// ======================================
+// RENDER TODAY'S PLAN
+// ======================================
+function renderToday(){
+  const listEl = document.getElementById("todayList");
+  const statsEl = document.getElementById("todayStats");
+  const fillEl = document.getElementById("todayFill");
+
+  const allMap = new Map(getAllLessons().map(l => [l.id, l]));
+  state.today = state.today.filter(id => allMap.has(id));
+
+  let totalToday = state.today.length;
+  let doneToday = state.today.filter(id => state.completed[id]).length;
+  let pct = totalToday ? Math.round((doneToday / totalToday) * 100) : 0;
+
+  statsEl.textContent = `${doneToday} / ${totalToday} done`;
+  fillEl.style.width = `${pct}%`;
+
+  if(totalToday === 0){
+    listEl.innerHTML = `<div class="today-empty">Click the <b>📍</b> icon next to any lecture below to add it to today's study goal.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = state.today.map(id => {
+    const item = allMap.get(id);
+    const isDone = !!state.completed[id];
+    return `
+      <div class="today-item">
+        <label class="today-item-left ${isDone ? 'done' : ''}">
+          <input type="checkbox" data-today-check="${id}" ${isDone ? 'checked' : ''}>
+          <div>
+            <span class="lesson-name">${item.title}</span>
+            <span class="today-meta">${item.subjectIcon} ${item.subject} • ${item.group}</span>
+          </div>
+        </label>
+        <button class="icon-btn del" data-today-remove="${id}" title="Remove from today">✕</button>
+      </div>
+    `;
+  }).join("");
+}
+
+// ======================================
+// RENDER SUBJECTS GRID
+// ======================================
+function render(){
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+
+  state.subjects.forEach((s, si)=>{
+    let stats = subjectStats(si);
+    let card = document.createElement("section");
+    card.className = "subject" + (state.closed[si] ? " closed" : "");
+    card.dataset.subject = si;
+
+    let groupsOptions = s.groups.map(g => `<option value="${g.title}">${g.title}</option>`).join("");
+
+    let html = `
+      <div class="subject-head">
+        <div>
+          <h3 class="subject-name">${s.icon} ${s.name}</h3>
+          <div class="subject-count">
+            ${stats.done} / ${stats.total} lectures completed
+          </div>
+        </div>
+        <div class="subject-progress">
+          <span class="subject-percent">${stats.percent}%</span>
+          <div class="mini-ring"
+          style="background:conic-gradient(var(--green) ${stats.percent*3.6}deg,var(--card2) 0deg)">
+          </div>
+          <span class="arrow">⌄</span>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" style="width:${stats.percent}%"></div>
+      </div>
+
+      <div class="lessons">
+    `;
+
+    s.groups.forEach((g, gi)=>{
+      let groupHTML = `<div class="group-title">${g.title}</div>`;
+      let hasItems = false;
+
+      g.lessons.forEach((l)=>{
+        let isDone = !!state.completed[l.id];
+        let isPinned = state.today.includes(l.id);
+
+        let visible =
+          (currentFilter === "all") ||
+          (currentFilter === "done" && isDone) ||
+          (currentFilter === "remaining" && !isDone);
+
+        let matches =
+          (s.name + " " + g.title + " " + l.title)
+          .toLowerCase().includes(searchTerm);
+
+        if(visible && matches){
+          hasItems = true;
+          groupHTML += `
+            <div class="lesson-row">
+              <label class="lesson ${isDone ? "done" : ""}">
+                <input type="checkbox" data-id="${l.id}" ${isDone ? "checked" : ""}>
+                <span class="lesson-name">${l.title}</span>
+              </label>
+              <div class="lesson-actions">
+                <button class="icon-btn ${isPinned ? 'pinned' : ''}" data-pin="${l.id}" title="${isPinned ? 'Remove from Today' : 'Add to Today'}">
+                  ${isPinned ? '📌' : '📍'}
+                </button>
+                <button class="icon-btn del" data-del-sub="${si}" data-del-grp="${gi}" data-del-id="${l.id}" title="Delete lecture">
+                  🗑️
+                </button>
+              </div>
+            </div>
+          `;
+        }
+      });
+
+      if(hasItems){
+        html += groupHTML;
+      }
+    });
+
+    html += `
+        <div class="add-lecture-box">
+          <button class="add-toggle-btn" data-toggle-add="${si}">+ Add Lecture to ${s.name}</button>
+          <div class="add-form" id="addForm-${si}">
+            <input type="text" id="lecTitle-${si}" placeholder="Lecture title...">
+            <select id="lecGroup-${si}">
+              ${groupsOptions}
+              <option value="__NEW__">+ New Section / Group...</option>
+            </select>
+            <input type="text" id="newGroup-${si}" placeholder="New section name (e.g. CARDIOLOGY)" style="display:none">
+            <div class="add-form-btns">
+              <button class="cancel-lec-btn" data-cancel-add="${si}">Cancel</button>
+              <button class="save-lec-btn" data-save-add="${si}">Save</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+
+    card.innerHTML = html;
+
+    card.querySelector(".subject-head").addEventListener("click", ()=>{
+      card.classList.toggle("closed");
+      state.closed[si] = card.classList.contains("closed");
+      saveAll();
+    });
+
+    const sel = card.querySelector(`#lecGroup-${si}`);
+    const newGrpInput = card.querySelector(`#newGroup-${si}`);
+    sel.addEventListener("change", ()=>{
+      newGrpInput.style.display = sel.value === "__NEW__" ? "block" : "none";
+    });
+
+    grid.appendChild(card);
+  });
+
+  updateOverview();
+  renderToday();
+
+  let hasResults = [...grid.children].some(c => c.querySelector(".lesson-row"));
+  document.getElementById("empty").style.display = (hasResults || searchTerm === "") ? "none" : "block";
+}
+
+function updateOverview(){
+  let all = getAllLessons();
+  let done = all.filter(x => state.completed[x.id]).length;
+  let total = all.length;
+  let remaining = total - done;
+  let percent = total ? Math.round((done / total) * 100) : 0;
+
+  document.getElementById("totalDone").textContent = done;
+  document.getElementById("totalLeft").textContent = remaining;
+  document.getElementById("totalLessons").textContent = total;
+  document.getElementById("mainPercent").textContent = percent + "%";
+
+  document.getElementById("mainRing").style.background =
+    `conic-gradient(#d0e59a ${percent * 3.6}deg,#ffffff30 0deg)`;
+}
+
+// ======================================
+// EVENT LISTENERS
+// ======================================
+
+document.getElementById("grid").addEventListener("change", e => {
+  if(e.target.type === "checkbox" && e.target.dataset.id){
+    let id = e.target.dataset.id;
+    state.completed[id] = e.target.checked;
+    saveAll();
+    render();
+    if(e.target.checked) showToast("Lecture completed! 🌿");
+  }
+});
+
+document.getElementById("grid").addEventListener("click", e => {
+  const pinBtn = e.target.closest("[data-pin]");
+  if(pinBtn){
+    const id = pinBtn.dataset.pin;
+    if(state.today.includes(id)){
+      state.today = state.today.filter(x => x !== id);
+      showToast("Removed from Today's Plan");
+    } else {
+      state.today.push(id);
+      showToast("Added to Today's Plan 📌");
+    }
+    saveAll();
+    render();
+    return;
+  }
+
+  const delBtn = e.target.closest("[data-del-id]");
+  if(delBtn){
+    const si = Number(delBtn.dataset.delSub);
+    const gi = Number(delBtn.dataset.delGrp);
+    const id = delBtn.dataset.delId;
+    askConfirm(
+      "Delete Lecture",
+      "Are you sure you want to delete this lecture permanently?",
+      ()=>{
+        state.subjects[si].groups[gi].lessons =
+          state.subjects[si].groups[gi].lessons.filter(l => l.id !== id);
+        if(state.subjects[si].groups[gi].lessons.length === 0 && state.subjects[si].groups.length > 1){
+          state.subjects[si].groups.splice(gi, 1);
+        }
+        delete state.completed[id];
+        state.today = state.today.filter(x => x !== id);
+        saveAll();
+        render();
+        showToast("Lecture deleted 🗑️");
+      }
+    );
+    return;
+  }
+
+  const toggleAdd = e.target.closest("[data-toggle-add]");
+  if(toggleAdd){
+    const si = toggleAdd.dataset.toggleAdd;
+    document.getElementById(`addForm-${si}`).classList.toggle("open");
+    document.getElementById(`lecTitle-${si}`).focus();
+    return;
+  }
+
+  const cancelAdd = e.target.closest("[data-cancel-add]");
+  if(cancelAdd){
+    const si = cancelAdd.dataset.cancelAdd;
+    document.getElementById(`addForm-${si}`).classList.remove("open");
+    return;
+  }
+
+  const saveAdd = e.target.closest("[data-save-add]");
+  if(saveAdd){
+    const si = Number(saveAdd.dataset.saveAdd);
+    const titleInput = document.getElementById(`lecTitle-${si}`);
+    const groupSelect = document.getElementById(`lecGroup-${si}`);
+    const newGroupInput = document.getElementById(`newGroup-${si}`);
+
+    const title = titleInput.value.trim();
+    if(!title){
+      showToast("Please enter a lecture title ⚠️");
+      return;
+    }
+
+    const newId = "lec-" + Date.now() + "-" + Math.floor(Math.random()*1000);
+
+    if(groupSelect.value === "__NEW__"){
+      const grpName = newGroupInput.value.trim().toUpperCase();
+      if(!grpName){
+        showToast("Please enter a section name ⚠️");
+        return;
+      }
+      state.subjects[si].groups.push({
+        title: grpName,
+        lessons: [{id: newId, title}]
+      });
+    } else {
+      const grp = state.subjects[si].groups.find(g => g.title === groupSelect.value);
+      if(grp){
+        grp.lessons.push({id: newId, title});
+      }
+    }
+
+    saveAll();
+    render();
+    showToast("Lecture added! 🍀");
+  }
+});
+
+// Today's Plan interactions
+document.getElementById("todayList").addEventListener("change", e => {
+  if(e.target.dataset.todayCheck){
+    const id = e.target.dataset.todayCheck;
+    state.completed[id] = e.target.checked;
+    saveAll();
+    render();
+    if(e.target.checked) showToast("Today's lecture done! 🌿");
+  }
+});
+
+document.getElementById("todayList").addEventListener("click", e => {
+  const rem = e.target.closest("[data-today-remove]");
+  if(rem){
+    const id = rem.dataset.todayRemove;
+    state.today = state.today.filter(x => x !== id);
+    saveAll();
+    render();
+  }
+});
+
+document.getElementById("clearTodayBtn").addEventListener("click", ()=>{
+  if(state.today.length === 0) return;
+  askConfirm(
+    "Clear Today's Plan",
+    "Remove all lectures from Today's Study Plan?",
+    ()=>{
+      state.today = [];
+      saveAll();
+      render();
+      showToast("Today's plan cleared");
+    }
+  );
+});
+
+// Export & Import Data
+document.getElementById("exportBtn").addEventListener("click", ()=>{
+  const backup = {
+    version: 2,
+    exportedAt: new Date().toISOString(),
+    subjects: state.subjects,
+    completed: state.completed,
+    today: state.today
+  };
+  const blob = new Blob([JSON.stringify(backup, null, 2)], {type: "application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  const dateStr = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `Aya_Study_Backup_${dateStr}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  showToast("Backup file downloaded 💾");
+});
+
+document.getElementById("importBtn").addEventListener("click", ()=>{
+  document.getElementById("importFile").click();
+});
+
+document.getElementById("importFile").addEventListener("change", e => {
+  const file = e.target.files[0];
+  if(!file) return;
+
+  const reader = new FileReader();
+  reader.onload = function(evt){
+    try{
+      const data = JSON.parse(evt.target.result);
+      if(data.subjects && data.completed){
+        state.subjects = data.subjects;
+        state.completed = data.completed;
+        state.today = data.today || [];
+        saveAll();
+        render();
+        showToast("Data restored successfully! ✓");
+      } else {
+        showToast("Invalid backup file ⚠️");
+      }
+    } catch(err){
+      showToast("Error reading file ⚠️");
+    }
+    e.target.value = "";
+  };
+  reader.readAsText(file);
+});
+
+// Search
+document.getElementById("search").addEventListener("input", e => {
+  searchTerm = e.target.value.toLowerCase().trim();
+  render();
+});
+
+// Filters
+document.querySelectorAll(".filter-btn").forEach(btn => {
+  btn.addEventListener("click", ()=>{
+    document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentFilter = btn.dataset.filter;
+    render();
+  });
+});
+
+// Dark / Light mode
+const themeBtn = document.getElementById("themeBtn");
+if(localStorage.getItem("aya_theme") === "light"){
+  document.body.classList.add("light");
+  themeBtn.textContent = "🌙 Dark Mode";
+}
+
+themeBtn.addEventListener("click", ()=>{
+  document.body.classList.toggle("light");
+  let light = document.body.classList.contains("light");
+  localStorage.setItem("aya_theme", light ? "light" : "dark");
+  themeBtn.textContent = light ? "🌙 Dark Mode" : "☀️ Light Mode";
+});
+
+// Reset
+document.getElementById("resetBtn").addEventListener("click", ()=>{
+  askConfirm(
+    "Reset Progress",
+    "Are you sure you want to reset ALL your progress? (Your custom lectures will remain)",
+    ()=>{
+      state.completed = {};
+      state.today = [];
+      saveAll();
+      render();
+      showToast("Progress reset successfully");
+    }
+  );
+});
+
+// Toast notification
+let toastTimer;
+function showToast(message){
+  let toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>{
+    toast.classList.remove("show");
+  }, 2000);
+}
+
+// Initial render
+render();
+</script>
+
+</body>
+</html>
